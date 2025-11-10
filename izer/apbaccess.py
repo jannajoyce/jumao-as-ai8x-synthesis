@@ -12,6 +12,9 @@ from typing import Optional, TextIO
 
 import numpy as np
 
+import ctypes
+
+
 from . import datamem, state, toplevel
 from . import tornadocnn as tc
 from . import unload
@@ -219,7 +222,8 @@ class APB():
                     else:
                         for k in val:
                             for i in range(9):
-                                u = (u << 8) & 0xffffffff
+                                #u = (u << 8) & 0xffffffff
+                                u = ctypes.c_uint32(u << 8).value
                                 u |= k[i] & 0xff
                                 count += 1
                                 if count == 4:

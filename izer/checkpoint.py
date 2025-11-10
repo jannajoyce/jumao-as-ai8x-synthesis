@@ -58,7 +58,9 @@ def load(
     bias_size = []
     final_scale = {}
 
-    checkpoint = torch.load(checkpoint_file, map_location='cpu')
+    #checkpoint = torch.load(checkpoint_file, map_location='cpu')
+    checkpoint = torch.load(checkpoint_file, map_location='cpu', weights_only=False)
+
     print(f'Reading {checkpoint_file} to configure network weights...')
 
     if 'state_dict' not in checkpoint:

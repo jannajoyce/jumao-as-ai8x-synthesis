@@ -945,10 +945,35 @@ def c_define(
     prefix, formatting = fmt.split('%')
     memfile.write(f'#define {define_name} {{ \\\n  ')
     for i, e in enumerate(array):
+    # Handle 8-byte values directly
         if size == 8:
             memfile.write(f'{prefix}{e:{formatting}}')
         else:
-            memfile.write(f'{prefix}{e & 0xffffffff:{formatting}}')
+        # Ensure e is a plain Python int (not numpy.int64 or similar)
+            try:
+                val = int(e)
+            except Exception:
+                val = 0  # fallback if e is invalid
+
+        # Keep only the lowest 32 bits, safely
+        val32 = val & 0xFFFFFFFF
+
+        # Write as an unsigned 32-bit hex string
+        memfile.write(f'{prefix}0x{val32:08x}')
+
+    # Add comma or line break formatting
+    if (i + 1) % columns == 0:
+        memfile.write(', \\\n  ')
+    else:
+        memfile.write(', ')
+
+
+        if isinstance(formatting, str) and '%' in formatting:
+            memfile.write(prefix + f'0x{val32:08x}')
+        else:
+            memfile.write(prefix + format(val32, formatting))
+
+            #memfile.write(f'{prefix}{e & 0xffffffff:{formatting}}')
         if i + 1 < len(array):
             memfile.write(', ')
             if (i + 1) % columns == 0:

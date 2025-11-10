@@ -11,6 +11,7 @@ import argparse
 from functools import partial
 
 import torch
+from torch.optim import Adam
 
 from . import tornadocnn as tc
 from . import yamlcfg
@@ -42,7 +43,15 @@ def convert_checkpoint(input_file, output_file, arguments):
         params = None
 
     print("Converting checkpoint file", input_file, "to", output_file)
-    checkpoint = torch.load(input_file, map_location='cpu')
+    #checkpoint = torch.load(input_file, map_location='cpu')
+    # import torch.serialization
+    # torch.serialization.add_safe_globals([torch.optim.Adam])
+    # checkpoint = torch.load(input_file, map_location='cpu', weights_only=False)
+    import torch.serialization
+   
+    torch.serialization.add_safe_globals([Adam])
+    checkpoint = torch.load(input_file, map_location='cpu', weights_only=False)
+
 
     if 'state_dict' not in checkpoint:
         eprint("No `state_dict` in checkpoint file.")
